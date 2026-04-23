@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Công cụ tính thời gian</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+        }
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        .input-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #357abd;
+        }
+        .result {
+            margin-top: 15px;
+            padding: 12px;
+            background: #eef6ff;
+            border-left: 4px solid var(--primary-color);
+            border-radius: 4px;
+            display: none;
+        }
+        .result p {
+            margin: 5px 0;
+            font-size: 0.95rem;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h2>1. Tính từ mốc quá khứ đến hiện tại</h2>
+        <div class="input-group">
+            <label>Chọn mốc thời gian trước đó:</label>
+            <input type="datetime-local" id="pastTime">
+        </div>
+        <button onclick="calculateToNow()">Tính toán ngay</button>
+        <div id="resultNow" class="result"></div>
+    </div>
+
+    <div class="card">
+        <h2>2. Tính chênh lệch giữa 2 mốc</h2>
+        <div class="input-group">
+            <label>Mốc thứ nhất (A):</label>
+            <input type="datetime-local" id="timeA">
+        </div>
+        <div class="input-group">
+            <label>Mốc thứ hai (B):</label>
+            <input type="datetime-local" id="timeB">
+        </div>
+        <button onclick="calculateBetween()">Tính chênh lệch</button>
+        <div id="resultBetween" class="result"></div>
+    </div>
+</div>
+
+<script>
+    function formatOutput(ms) {
+        const totalMinutes = Math.floor(Math.abs(ms) / (1000 * 60));
+        const hours = Math.floor(totalMinutes / 60);
+        const mins = totalMinutes % 60;
+        
+        // Tính số thập phân (ví dụ 1h30p = 1.50h)
+        const decimalHours = (Math.abs(ms) / (1000 * 60 * 60)).toFixed(2);
+
+        return `
+            <p>Dạng giờ phút: <span class="highlight">${hours} giờ ${mins} phút</span></p>
+            <p>Dạng số thập phân: <span class="highlight">${decimalHours} giờ</span></p>
+        `;
+    }
+
+    function calculateToNow() {
+        const pastVal = document.getElementById('pastTime').value;
+        const resultDiv = document.getElementById('resultNow');
+        
+        if (!pastVal) {
+            alert("Vui lòng chọn mốc thời gian!");
+            return;
+        }
+
+        const pastDate = new Date(pastVal);
+        const now = new Date();
+        const diff = now - pastDate;
+
+        if (diff < 0) {
+            resultDiv.innerHTML = "<p><i>Lưu ý: Mốc bạn chọn là ở tương lai!</i></p>" + formatOutput(diff);
+        } else {
+            resultDiv.innerHTML = formatOutput(diff);
+        }
+        resultDiv.style.display = 'block';
+    }
+
+    function calculateBetween() {
+        const valA = document.getElementById('timeA').value;
+        const valB = document.getElementById('timeB').value;
+        const resultDiv = document.getElementById('resultBetween');
+
+        if (!valA || !valB) {
+            alert("Vui lòng nhập đầy đủ cả 2 mốc thời gian!");
+            return;
+        }
+
+        const dateA = new Date(valA);
+        const dateB = new Date(valB);
+        const diff = Math.abs(dateB - dateA);
+
+        resultDiv.innerHTML = formatOutput(diff);
+        resultDiv.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
